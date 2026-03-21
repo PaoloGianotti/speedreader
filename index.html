@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>SpeedReader - Lettura Veloce</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="dark">
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1 class="app-title">SpeedReader</h1>
+    <div class="header-actions">
+      <button id="btn-theme" class="icon-btn" title="Cambia tema" aria-label="Cambia tema">
+        <span class="theme-icon">&#9790;</span>
+      </button>
+      <button id="btn-stats" class="icon-btn" title="Statistiche" aria-label="Statistiche">
+        <span>&#9776;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+
+    <!-- Input Panel -->
+    <section id="input-panel" class="panel">
+      <h2>Carica il tuo testo</h2>
+
+      <div class="input-tabs">
+        <button class="tab-btn active" data-tab="tab-file">File</button>
+        <button class="tab-btn" data-tab="tab-paste">Incolla</button>
+        <button class="tab-btn" data-tab="tab-url">URL</button>
+      </div>
+
+      <div id="tab-file" class="tab-content active">
+        <div class="file-drop" id="file-drop">
+          <p>Trascina un file qui oppure</p>
+          <label class="file-label">
+            <input type="file" id="file-input" accept=".txt,.pdf,.docx" hidden>
+            <span class="btn btn-primary">Scegli file</span>
+          </label>
+          <p class="file-hint">TXT, PDF, DOCX</p>
+        </div>
+      </div>
+
+      <div id="tab-paste" class="tab-content">
+        <textarea id="paste-area" placeholder="Incolla qui il testo da leggere..." rows="8"></textarea>
+        <button id="btn-load-paste" class="btn btn-primary">Carica testo</button>
+      </div>
+
+      <div id="tab-url" class="tab-content">
+        <input type="url" id="url-input" placeholder="https://esempio.com/articolo" class="text-input">
+        <button id="btn-load-url" class="btn btn-primary">Carica da URL</button>
+        <p class="file-hint">Estrae il testo dalla pagina web</p>
+      </div>
+
+      <!-- Saved Sessions -->
+      <div id="saved-sessions" class="saved-sessions" style="display:none;">
+        <h3>Sessioni salvate</h3>
+        <div id="sessions-list"></div>
+      </div>
+    </section>
+
+    <!-- Reader Panel -->
+    <section id="reader-panel" class="panel" style="display:none;">
+
+      <!-- Word Display -->
+      <div class="reader-display" id="reader-display">
+        <div class="word-container" id="word-container">
+          <span id="word-display" class="word-text">Pronto</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="reader-controls">
+        <div class="control-row main-controls">
+          <button id="btn-prev" class="icon-btn control-btn" title="Parola precedente" aria-label="Precedente">&#9664;&#9664;</button>
+          <button id="btn-play" class="icon-btn control-btn play-btn" title="Play/Pausa" aria-label="Play/Pausa">&#9654;</button>
+          <button id="btn-next" class="icon-btn control-btn" title="Parola successiva" aria-label="Successiva">&#9654;&#9654;</button>
+          <button id="btn-restart" class="icon-btn control-btn" title="Ricomincia" aria-label="Ricomincia">&#8634;</button>
+        </div>
+
+        <!-- Speed Control -->
+        <div class="control-row">
+          <label class="control-label">
+            <span>Velocit&agrave;</span>
+            <span id="speed-value" class="control-value">300 WPM</span>
+          </label>
+          <input type="range" id="speed-slider" min="100" max="1200" value="300" step="25" class="slider">
+        </div>
+
+        <!-- Font Size Control -->
+        <div class="control-row">
+          <label class="control-label">
+            <span>Dimensione</span>
+            <span id="font-value" class="control-value">48px</span>
+          </label>
+          <input type="range" id="font-slider" min="24" max="96" value="48" step="2" class="slider">
+        </div>
+
+        <!-- Info Row -->
+        <div class="control-row info-row">
+          <span id="word-counter">0 / 0</span>
+          <span id="time-remaining">--:--</span>
+          <button id="btn-bookmark" class="icon-btn small-btn" title="Salva segnalibro">&#9733;</button>
+        </div>
+
+        <div class="control-row">
+          <button id="btn-back-input" class="btn btn-secondary">Cambia testo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Modal -->
+    <div id="stats-modal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Statistiche</h2>
+          <button id="btn-close-stats" class="icon-btn">&times;</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-sessions">0</div>
+            <div class="stat-label">Sessioni</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-words">0</div>
+            <div class="stat-label">Parole lette</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-time">0m</div>
+            <div class="stat-label">Tempo totale</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-avg-wpm">0</div>
+            <div class="stat-label">WPM medio</div>
+          </div>
+        </div>
+        <button id="btn-clear-stats" class="btn btn-secondary">Cancella statistiche</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Libraries for file parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <script src="js/storage.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/fileloader.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
